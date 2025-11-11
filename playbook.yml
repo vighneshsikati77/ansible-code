@@ -1,0 +1,44 @@
+---
+- name: Deploy Node.js Application on EC2
+  hosts: web
+  become: yes
+
+  tasks:
+    - name: Update all packages
+      yum:
+        name: "*"
+        state: latest
+
+    - name: Install curl
+      yum:
+        name: curl
+        state: present
+
+    - name: Install Node.js 16.x
+      shell: curl -sL https://rpm.nodesource.com/setup_16.x | bash -
+      args:
+        warn: false
+
+    - name: Install nodejs and git
+      yum:
+        name:
+          - nodejs
+          - git
+        state: present
+
+    - name: Clone Node.js application from git
+      git:
+        repo: 'https://github.com/priyabuss2004/node-app.git'
+        dest: /home/ec2-user/node-app
+        update: yes
+        version: main
+
+    - name: Install npm dependencies
+      npm:
+        path: /home/ec2-user/node-app
+        state: present
+
+    - name: Start Node.js application
+      shell: npm start &
+      args:
+        chdir: /home/ec2-user/node-app
